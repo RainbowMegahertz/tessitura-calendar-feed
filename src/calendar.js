@@ -104,6 +104,96 @@ export function buildCalendar(calendar, events, type, options) {
       });
     });
   }
+  else if (type === "resource") {
+    events.forEach(event => {
+      if (event.start < startDate || event.start > endDate) {
+        return; // Skip events outside the specified date range
+      }
+
+      const descriptionParts = [];
+      // Include the resource description and resource type description. If present, include the booking description, booking notes, booking constituent, and booking URL. Prepend each with a label for clarity.
+      if (event.resourceDescription) {
+        descriptionParts.push(`Resource Description: ${event.resourceDescription}`);
+      }
+      if (event.resourceTypeDescription) {
+        descriptionParts.push(`Resource Type Description: ${event.resourceTypeDescription}`);
+      }
+      if (event.bookingDescription) {
+        descriptionParts.push(`Booking Description: ${event.bookingDescription}`);
+      }
+      if (event.bookingNotes) {
+        descriptionParts.push(`Booking Notes: ${event.bookingNotes}`);
+      }
+      if (event.bookingConstituent) {
+        descriptionParts.push(`Booking Constituent: ${event.bookingConstituent}`);
+      }
+      if (event.bookingUrl) {
+        descriptionParts.push(`Booking URL: ${event.bookingUrl}`);
+      }
+      const notes = truncate(descriptionParts.join('\n\n'));
+
+      let title = '';
+      title += options.showDescription ? event.resourceDescription + ' - ' : '';
+      title += event.scheduleDescription;
+
+      //console.log(`calendar.js Start: ${event.start}, End: ${event.end}, ID: ${event.resourceScheduleId}, Title: ${title}, Notes: ${notes}`);
+
+      const calendarEvent = calendar.createEvent({
+        id: `${type}-${event.resourceScheduleId}@${config.calendar.domain}`,
+        summary: title,
+        start: new Date(event.start),
+        end: new Date(event.end),
+        allDay: event.allDay,
+        lastModified: event.lastModified,
+        description: notes,
+        busystatus: event.scheduleType === 'Available' ? 'FREE' : 'BUSY',
+      });
+
+      // Map recurranceDayOfWeek values of Y to days of week 
+      const weekdays = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+      const byDay = weekdays.filter((_, index) =>
+        event.recurranceDayOfWeek[index] === 'Y'
+      );
+
+      //Review. Add more recurrance patterns 
+      // Weekly 
+      if (event.recurrancePattern == 2) {
+        calendarEvent.repeating({
+          wkst: 'SU', // Start the week on Sunday, default is Monday
+          freq: 'WEEKLY',
+          interval: event.recurranceInterval,
+          until: new Date(event.recurranceEndDate),
+          byDay: byDay.length > 0 ? byDay : undefined
+        });
+      }
+
+      //Monthly
+      if (event.recurrancePattern == 3) {
+        calendarEvent.repeating({
+          wkst: 'SU', // Start the week on Sunday, default is Monday
+          freq: 'MONTHLY',
+          interval: event.recurranceInterval,
+          until: new Date(event.recurranceEndDate),
+          byMonthDay: event.recurranceOrdinal
+        });
+      }
+
+      //Monthly by day of week
+      if (event.recurrancePattern == 4) {
+        calendarEvent.repeating({
+          wkst: 'SU', // Start the week on Sunday, default is Monday
+          freq: 'MONTHLY',
+          interval: event.recurranceInterval,
+          until: new Date(event.recurranceEndDate),
+          byDay: byDay[0], // Assuming only one day of the week is selected for monthly by day of week
+          bySetPos: event.recurranceOrdinal
+        });
+      } 
+    });
+  }
+  else {
+    throw new Error(`Unsupported event type: ${type}`);
+  }
 
   //Output the calendar
   return calendar;

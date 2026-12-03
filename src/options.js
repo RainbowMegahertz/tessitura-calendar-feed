@@ -14,6 +14,7 @@ export function getOptions(event = {}) {
     //Global items 
     includeSteps: params.includeSteps != null ? parseBoolean(params.includeSteps) : false,
     includePerformances: params.includePerformances != null ? parseBoolean(params.includePerformances) : false,
+    includeResources: params.includeResources != null ? parseBoolean(params.includeResources) : false,
     daysBack: params.daysBack != null ? Number(params.daysBack) : 30,
     daysForward: params.daysForward != null ? Number(params.daysForward) : 180,
 
@@ -25,6 +26,12 @@ export function getOptions(event = {}) {
     //Performances 
     defaultDuration: params.defaultDuration != null ? Number(params.defaultDuration) : 60,
     keywordIds: params.keywordIds != null ? params.keywordIds : "",
-    performanceTypeIds: params.performanceTypeIds != null ? params.performanceTypeIds : ""
+    performanceTypeIds: params.performanceTypeIds != null ? params.performanceTypeIds : "",
+
+    //Resources 
+    resourceIds: params.resourceIds != null ? params.resourceIds : "",
+    constituentIds: params.constituentIds != null ? params.constituentIds : "",
+    includeAvailable: params.includeAvailable != null ? parseBoolean(params.includeAvailable) : false,
+    showDescription: params.showDescription != null ? parseBoolean(params.showDescription) : false,
   };
 }
