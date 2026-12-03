@@ -1,9 +1,8 @@
 import { getOptions } from './src/options.js';
-import { getPerformances } from './src/tessitura.js';
-import { getSteps } from './src/tessitura.js';
+import { getPerformances } from './src/tessitura/performances.js';
+import { getSteps } from './src/tessitura/steps.js';
 import { startCalendar } from './src/calendar.js';
 import { buildCalendar } from './src/calendar.js';
-import { readFile } from "node:fs/promises";
 
 export async function handler(event) {
   try {
